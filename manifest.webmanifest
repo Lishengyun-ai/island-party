@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "蛋仔 · 海岛派对",
+  "short_name": "海岛派对",
+  "lang": "zh-CN",
+  "description": "探索四季群岛，挑战十条乐园赛道，打造自己的家园。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#48caff",
+  "theme_color": "#139eea",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
