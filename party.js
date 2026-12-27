@@ -76,9 +76,9 @@ function enterIsland(){
  document.body.classList.remove('lobby');screen='';clearInputs();initSound();beep(350,840,.24);render()
 }
 function startLobby(){
- $('#stage').hidden=true
+ 
  goal=null;clearInputs();screen='lobby';document.body.classList.add('lobby')
- $('#start span').textContent=readLocal(keyFor('place'))?'点击任意空白处继续游玩':'点击任意空白处进入星湾岛'
+ $('#start span').textContent=readLocal(keyFor('place'))?'2D 版 · 点击空白处继续游玩':'2D 版 · 点击空白处进入星湾岛'
  $('#start').onclick=enterIsland;drawLobby()
 }
 function headerIcons(){

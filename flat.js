@@ -1,17 +1,11 @@
 'use strict'
-const view3=null
-function renderRoom(){return false}
-function render3D(){return false}
-let flatHits=[]
-function click3D(e){
+function flatClick(e){
  const x=(e.clientX-innerWidth/2)/zoom,y=e.clientY/zoom-vh*.57
- const hit=flatHits.find(a=>hypot(a.x-x,a.y-y)<85)
- if(hit)socialUI.open(hit.a)
- else if(!riding&&!water)goal={x:clamp(p.x+x,-limits[0],limits[0]),y:clamp(p.y+y,-limits[1],limits[1]),index:-1}
+ if(!riding&&!water)goal={x:clamp(p.x+x,-limits[0],limits[0]),y:clamp(p.y+y,-limits[1],limits[1]),index:-1}
  return true
 }
 function flatIsland(){
- seaUpdate();yaw=0;flatHits=[]
+ seaUpdate();yaw=0
  c.fillStyle='#42d5ed';c.fillRect(0,0,vw,vh)
  push(vw/2,vh*.57)
  const lift=riding===1?430*cos(seatAngle(1,rideTime,localId)):0;push(-p.x,-p.y+lift)
@@ -64,8 +58,7 @@ function flatIsland(){
  }
  if(linked&&zone.id===activeRoom)for(const a of remote){
   const x=a[1]-p.x,y=a[2]-p.y,h=min(a[3]*.28,155)
-  actor(x,y,h,a[5],a[8],a[10],{face:a[6],wear:[-1,-1,-1,-1,-1]},socialUI.bubble(a[13])||a[14]||'岛友')
-  flatHits.push({x,y:y-h-74,a})
+  actor(x,y,h,a[5],a[8],a[10],{face:a[6],wear:[-1,-1,-1,-1,-1]},a[12]?'👋':'岛友')
  }
  const h=riding===1?0:min(175,p.h*.6+altitude*.16)
  actor(0,0,h,skin,vehicle,p.angle,outfit())

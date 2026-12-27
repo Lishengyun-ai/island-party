@@ -5,7 +5,7 @@ const cloudPanel=(()=>{
  const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
  let cfg=read(configKey),session=read(sessionKey),busy=false,conflict=null,status=''
  const active=()=>session&&profile===session.profile
- const snapshot=()=>Object.fromEntries(['island','place','look','social'].map(k=>[k,readLocal(keyFor(k))]))
+ const snapshot=()=>Object.fromEntries(['island','place','look'].map(k=>[k,readLocal(keyFor(k))]))
  function show(msg){
   status=msg
   const el=$('#cloudState')
@@ -26,7 +26,7 @@ const cloudPanel=(()=>{
   const id=session.profile,names=roster()
   names[id]||='云端'+id.slice(-5)
   put('isle.names',names)
-  for(const k of ['island','place','look','social']){
+  for(const k of ['island','place','look']){
    const v=row.data[k]
    if(typeof v==='string')localStorage.setItem(keyFor(k,id),v)
   }

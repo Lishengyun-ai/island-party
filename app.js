@@ -1,12 +1,12 @@
 'use strict';
 (() => {
   const onWeb = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-  const base = 'https://lishengyun-ai.github.io/island-party/'
+  const base = 'https://lishengyun-ai.github.io/island-party/2d.html'
   const install = $('#installApp'), share = $('#shareApp'), panel = $('#appPanel')
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone
   let promptInstall
   if(onWeb && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(()=>{install.dataset.offline='failed'})
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{install.dataset.offline='failed'})
   }
   install.hidden = !onWeb || !!standalone
   window.addEventListener('beforeinstallprompt', e => {e.preventDefault();promptInstall=e})

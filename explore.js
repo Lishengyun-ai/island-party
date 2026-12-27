@@ -168,20 +168,12 @@ function worldInput(){
   if(lookDrag?.id!==e.pointerId)return
   let d=e.clientX-lookDrag.x
   if(abs(d)>5||abs(e.clientY-lookDrag.y)>5)lookDrag.moved=true
-  if(lookDrag.moved)yaw=lookDrag.angle-d*4.1/innerWidth
+  if(water&&lookDrag.moved)yaw=lookDrag.angle-d*4.1/innerWidth
  }
  world.onpointerup=e=>{
   if(lookDrag?.id!==e.pointerId)return
   if(!lookDrag.moved&&!park&&!screen){
-   if(click3D(e)){lookDrag=null;return}
-   let x=(e.clientX-innerWidth/2)/zoom,y=e.clientY/zoom
-   let mark=targets.find(t=>abs(t.x-x)<t.w&&y<t.base&&y>t.top)
-   if(mark){if(mark.i===1&&focus===1)shop();else if(mark.i===0&&focus===0)openPark();else navigate(mark.i)}
-   else if(y>horizon+28){
-    let d=heightCam*focal/(y-horizon),u=x*d/focal,v=distanceCam-d
-    let a=p.x+u*cos(yaw)-v*sin(yaw),b=p.y+u*sin(yaw)+v*cos(yaw)
-    goal={x:clamp(a,-limits[0],limits[0]),y:clamp(b,-limits[1],limits[1]),index:-1}
-   }
+   flatClick(e)
   }
   lookDrag=null
  }

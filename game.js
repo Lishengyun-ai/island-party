@@ -290,7 +290,7 @@ function track(){
 }
 function sy(y){return park?614+(p.y-y)*.63:y}
 function render(){
- statusUI();waterStatus();if(render3D())return
+ statusUI();waterStatus()
  if(water){flatWater();return}
  if(city){flatCity();return}
  let w=innerWidth,h=innerHeight,dpr=min(2,devicePixelRatio)
@@ -328,7 +328,7 @@ function frame(now){
  if(screen==='lobby'&&!document.hidden){time+=dt;drawLobby()}
  else if(screen==='room'&&!document.hidden){
    if(now-homeStart>1900)homeAction=-1
-   if(!renderRoom(now/1000,homeAction))roomArt(now/1000,homeAction)
+   roomArt(now/1000,homeAction)
  }
  else if(!screen&&!document.hidden){
   while(dt>0&&!screen){let step=min(1/90,dt);update(step);dt-=step}

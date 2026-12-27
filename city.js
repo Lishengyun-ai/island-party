@@ -198,8 +198,7 @@ $('#city').onclick=enterCity
 $('#cityReset').onclick=enterCity
 world.addEventListener('pointerdown',e=>{
  if(!city||screen)return
- if(view3)view3.cityClick(e)
- else{
+ {
   const unit=min(innerWidth*.92,innerHeight*.65)/city.n
   const x=Math.floor((e.clientX-innerWidth/2)/unit+city.n/2),y=Math.floor((e.clientY-innerHeight*.55)/unit+city.n/2)
   if(x>=0&&x<city.n&&y>=0&&y<city.n)cityTap(y*city.n+x)

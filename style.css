@@ -211,7 +211,6 @@ body:not(.lobby) .appTools{display:none}
 #shareLink{width:100%;padding:12px 2px;text-align:center;font-size:clamp(12px,3.35vw,17px);border:1px solid #79c7fd;border-radius:12px;user-select:all;touch-action:auto;color:#1155a3}
 @media(max-height:450px){.appTools{top:8px;right:10px}.appTools button{font-size:12px;padding:5px 9px}}
 
-#stage{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #extra{position:absolute;right:26rem;top:146rem;display:grid;grid-template-columns:repeat(2,auto);gap:10rem;text-align:center;color:#fff;font-size:max(12px,19rem)}
 #extra>*{background:#165293c9;border:2rem solid white;border-radius:30rem;padding:10rem 15rem;text-shadow:0 2rem #205595}
 #extra #cars{background:#d26299}
@@ -237,25 +236,6 @@ body:not(.lobby) .appTools{display:none}
 @media(max-aspect-ratio:1/1){#cityBar{top:14vh}.inCity #stats{left:84px;right:auto;top:10px}}
 @media(max-height:490px) and (orientation:landscape){#cityBar{font-size:11px;padding:4px 9px}.inCity #stats{font-size:12px}}
 
-#extra #chat,#extra #friends{background:linear-gradient(#1c9be7,#226cca);box-shadow:0 3rem #20508c}
-#extra #friends{background:linear-gradient(#2ac6b4,#009596)}
-#socialPanel{font-size:clamp(14px,2vh,20px);overflow-wrap:anywhere}
-#socialPanel button{background:#287ada;color:#fff;border-radius:22px;padding:8px 14px;margin:3px;font-weight:bold}
-#socialPanel input{font:normal 16px sans-serif;padding:10px;border-radius:20px;border:2px solid #92cfef;min-width:0;flex:1;touch-action:auto;user-select:text;-webkit-user-select:text}
-#socialPanel form,.friendRow,#mine{display:flex;align-items:center;gap:4px;justify-content:center}
-#socialPanel form{margin:10px auto}
-#people,#conversation{max-height:43dvh;overflow-y:auto;overscroll-behavior:contain;text-align:left}
-#people h3{font-size:1em;margin:12px 0 5px 6px}
-.friendRow,#conversation div{background:#fff;border-radius:17px;padding:5px 8px;margin:5px auto}
-#socialPanel .friendRow button:first-child{background:none;text-align:left;color:#295080;flex:1;padding:4px}
-.friendRow small{display:block;color:#6682ac;font-size:.83em}
-#person canvas{width:min(38vw,22vh);margin:auto}
-#socialNote{min-height:1.4em;color:#b24450}
-#conversation{height:35dvh;padding:6px}
-#conversation .myLine{background:#cdffed}
-#conversation span{margin-left:8px;white-space:pre-wrap}
-#conversation button{font-size:.9em;padding:5px 10px}
-@media(max-height:500px){dialog:has(#socialPanel){padding:8px 14px}dialog:has(#socialPanel) h1{margin:3px}#people,#conversation{max-height:34dvh}}
 
 #mine button,#people button:not(:first-child){white-space:nowrap;flex-shrink:0}
 #mine span{user-select:text;-webkit-user-select:text}
