@@ -1,5 +1,5 @@
 'use strict';
-// 四季岛、淡宅岛和游乐岛，海图、落脚点和地形共用这些固定坐标。
+// 四季岛、星湾岛和游乐岛，海图、落脚点和地形共用这些固定坐标。
 const seasons=[
  ['春樱岛',-13100,-10200,'#b7e98f','#fa7ca9','樱花雨'],
  ['夏日岛',13100,-10200,'#74e5b3','#ff903c','海边泡泡'],
@@ -34,7 +34,7 @@ function seasonalIsland([name,x,y,grass,accent,weather],id){
  return {id,x,y,name,grass,accent,weather,banks:contours,objects,shore:edge}
 }
 const islands=seasons.map(seasonalIsland)
-islands.push({id:4,x:0,y:0,main:true,banks,objects:scenery,shore,name:'淡宅岛',grass:'#9be64f',accent:'#19a977'})
+islands.push({id:4,x:0,y:0,main:true,banks,objects:scenery,shore,name:'星湾岛',grass:'#9be64f',accent:'#19a977'})
 const fairBanks=[1.04,1.016,1,.96,.84,.80].map(k=>Array.from({length:80},(_,i)=>[fairX+5400*k*cos(i*TAU/80),fairZ+3700*k*sin(i*TAU/80)]))
 islands.push({id:5,x:fairX,y:fairZ,grass:'#90edb2',name:'游乐岛',accent:'#9855df',banks:fairBanks,shore:(x,y)=>hypot((x-fairX)/5400,(y-fairZ)/3700),objects:[]})
 let zone=islands[4],afloat=false,gravity=1
@@ -51,7 +51,7 @@ function seaUpdate(){
  if(!afloat&&(wasAtSea||zone!==before)&&!screen)toast('欢迎来到'+zone.name,1.3)
  if(!afloat&&zone.id<4&&!account.souvenirs.includes(zone.id)&&hypot(p.x-zone.x,p.y-zone.y-350)<108){
   account.souvenirs.push(zone.id);account.coins+=2;syncAccount();burst(24,true)
-  toast('找到四季礼物！获得 2 枚 B 币',2);beep(610,1220,.24)
+  toast('找到四季礼物！获得 2 枚星星币',2);beep(610,1220,.24)
  }
 }
 function seaFloor(){
@@ -166,7 +166,7 @@ function travelTo(i){
  clearInputs();seaUpdate();render()
 }
 function sailingMap(){
- show('map','六岛地图','<canvas id="largeMap" width="740" height="452"></canvas><div class="destinations">'+islands.map((z,i)=>'<button data-island="'+i+'">'+(i+1)+' · '+z.name+'</button>').join('')+'</div><p>点岛名直接登岛，游乐岛可乘坐摩天轮和旋转木马。每座四季岛的礼盒可领取一次，内含 2 枚 B 币。</p>')
+ show('map','六岛地图','<canvas id="largeMap" width="740" height="452"></canvas><div class="destinations">'+islands.map((z,i)=>'<button data-island="'+i+'">'+(i+1)+' · '+z.name+'</button>').join('')+'</div><p>点岛名直接登岛，游乐岛可乘坐摩天轮和旋转木马。每座四季岛的礼盒可领取一次，内含 2 枚星星币。</p>')
  drawMap($('#largeMap'),true)
  document.querySelectorAll('[data-island]').forEach((b,i)=>b.onclick=()=>travelTo(i))
  $('#largeMap').onclick=e=>{

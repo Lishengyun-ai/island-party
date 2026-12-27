@@ -11,7 +11,7 @@ function outfit(){return {wear:account.wear,face:account.face}}
 function syncAccount(){
  save('island',JSON.stringify(account))
  $('#coins').textContent=account.coins
- $('#progress').textContent='通关 '+account.rounds+'/4 · 10 B 币'
+ $('#progress').textContent='通关 '+account.rounds+'/4 · 10 星星币'
 }
 function wings(id){
  if(!(id>=0))return
@@ -60,7 +60,7 @@ function clothing([tee,hat,backItem,belt,rim],back,look){
 function wardrobe(store=false,tab=0){
  const categories=['皮肤','装扮','表情']
  const nav='<nav>'+categories.map((s,i)=>'<button class="'+(i===tab?'active':'')+'" data-tab="'+i+'">'+s+'</button>').join('')+(park?'':'<button id="vehicleStore">载具</button>')+'</nav>'
- const wallet=store?'<div class="balance">余额 '+account.coins+' B 币　·　乐园进度 '+account.rounds+'/4</div>':''
+ const wallet=store?'<div class="balance">余额 '+account.coins+' 星星币　·　乐园进度 '+account.rounds+'/4</div>':''
  show(store?'shop':'bag',store?'活动商城':'我的背包',wallet+nav+'<div id="note" role="status"></div><div class="skins"></div><button class="cta" id="done">'+(store?'离开商城':'穿好了')+'</button>')
  if(!park)$('#vehicleStore').onclick=vehicles
  const note=$('#note')
@@ -86,7 +86,7 @@ function wardrobe(store=false,tab=0){
    }else{
     name=item;style.face=i;style.wear=Array(5).fill(-1);chosen=account.face===i
    }
-   const status=chosen?'使用中':ownedIds.includes(i)?'已拥有':free?'免费':price+' B 币'
+   const status=chosen?'使用中':ownedIds.includes(i)?'已拥有':free?'免费':price+' 星星币'
    const b=document.createElement('button')
    b.innerHTML='<canvas width="280" height="228"></canvas>'+name+'<small>'+(tab===1?item[0]+' · ':'')+status+'</small>'
    b.setAttribute('aria-pressed',chosen);b.classList.toggle('chosen',chosen)
@@ -95,7 +95,7 @@ function wardrobe(store=false,tab=0){
    b.onclick=()=>{
     const buying=!free&&!ownedIds.includes(i)
     if(buying){
-     if(account.coins<price){note.textContent='还差 '+(price-account.coins)+' 枚 B 币。去四季岛找礼盒，或参加乐园活动。';beep(220,120);return}
+     if(account.coins<price){note.textContent='还差 '+(price-account.coins)+' 枚星星币。去四季岛找礼盒，或参加乐园活动。';beep(220,120);return}
      account.coins-=price;ownedIds.push(i)
     }
     if(tab===1)account.wear[group]=chosen?-1:i
@@ -103,14 +103,14 @@ function wardrobe(store=false,tab=0){
     else account.face=i
     syncAccount();beep(510,890)
     if(store){
-     $('.balance').textContent='余额 '+account.coins+' B 币　·　乐园进度 '+account.rounds+'/4'
+     $('.balance').textContent='余额 '+account.coins+' 星星币　·　乐园进度 '+account.rounds+'/4'
      note.textContent=(buying?'已购买并使用':chosen&&tab===1?'已卸下':'已使用')+'「'+name+'」'
     }
     redraw()
    }
   })
   if(!$('.skins').children.length){
-    note.textContent='还没有装扮，去活动商城用 B 币兑换吧。'
+    note.textContent='还没有装扮，去活动商城用 星星币兑换吧。'
     let b=document.createElement('button');b.className='cta blue';b.textContent='去活动商城'
     b.onclick=()=>wardrobe(true,1);$('#done').before(b)
   }

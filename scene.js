@@ -434,7 +434,7 @@ function render3D(){
  if(!park){
   drawMap(mini.querySelector('canvas'))
   $('#place').textContent=focus>=0?places[focus][0]:afloat?'海上漫游':zone.name
-  mini.querySelector('span').textContent=zone.main&&!afloat?'淡宅岛地图':'当前位置'
+  mini.querySelector('span').textContent=zone.main&&!afloat?'星湾岛地图':'当前位置'
   route.hidden=!goal
   if(goal)route.textContent=(places[goal.index]?.[0]||'前往目标')+'　'+Math.ceil(hypot(p.x-goal.x,p.y-goal.y)/100)+' 米　×'
  }

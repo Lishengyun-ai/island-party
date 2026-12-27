@@ -51,7 +51,7 @@ function playersMenu(){
  $('#newPlayer').onclick=()=>add($('#nickname').value.trim())
  $('#exportSave').onclick=()=>{
   const a=document.createElement('a')
-  a.download='海岛派对-存档.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,name:names[profile],skin,account,place:JSON.parse(readLocal(keyFor("place")))})],{type:'application/json'}))
+  a.download='团团星球-存档.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,name:names[profile],skin,account,place:JSON.parse(readLocal(keyFor("place")))})],{type:'application/json'}))
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  $('#importSave').onclick=()=>$('#openSave').click()
@@ -109,10 +109,10 @@ function disembark(){
  }
 }
 function vehicles(){
- show('vehicles','我的载具','<p>飞行滑板、小汽车和飞机每辆 20 枚 B 币。飞行时用升降按钮或 R、F 调整高度。</p><div class="rides">'+motors.map((name,i)=>'<button class="cta" data-car="'+i+'">'+name+(i&&!account.vehicles.includes(i)?' · 20 B 币':vehicle===i?' ✓':'')+'</button>').join('')+'</div><p id="cash">余额 '+account.coins+' B 币</p>')
+ show('vehicles','我的载具','<p>飞行滑板、小汽车和飞机每辆 20 枚星星币。飞行时用升降按钮或 R、F 调整高度。</p><div class="rides">'+motors.map((name,i)=>'<button class="cta" data-car="'+i+'">'+name+(i&&!account.vehicles.includes(i)?' · 20 星星币':vehicle===i?' ✓':'')+'</button>').join('')+'</div><p id="cash">余额 '+account.coins+' 星星币</p>')
  document.querySelectorAll('[data-car]').forEach((b,i)=>b.onclick=()=>{
    if(i&&!account.vehicles.includes(i)){
-    if(account.coins<20){$('#cash').textContent='还差 '+(20-account.coins)+' 枚 B 币';return}
+    if(account.coins<20){$('#cash').textContent='还差 '+(20-account.coins)+' 枚星星币';return}
     account.coins-=20;account.vehicles.push(i)
    }
    hide();disembark();goal=null;vehicle=i;altitude=i===1?155:i===3?390:0

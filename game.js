@@ -80,7 +80,7 @@ function hide(){
  screen='';modal.close();clearInputs();document.activeElement.blur()
 }
 function help(){
- show('help','怎么玩',`<p>点击地面行走，拖动空白处或按 Q、E 转动视角。<br>点小地图选择目的地，也能自己走到彩虹门和活动商城。<br>点击六岛地图可直接登岛，点重力秘方改变跳跃高度。<br>每通关 4 次乐园获得 10 枚B 币，可重复挑战。</p>
+ show('help','怎么玩',`<p>点击地面让团团行走，拖动空白处或按 Q、E 转动视角。<br>点小地图选择目的地，也能自己走到彩虹门和活动商城。<br>点击六岛地图可直接登岛，点重力秘方改变跳跃高度。<br>每通关 4 次乐园获得 10 枚星星币，可重复挑战。</p>
  <p>拖动左下摇杆，或用 WASD / 方向键走路。<br>空格跳跃，可以跳过旋转杆。Shift 滚动加速。<br>按 F 向前扑，空中也能再扑一次。按 B 打开背包。</p>
  <p>踩上箭头加速，落水后从最近的存档点继续。<br>第一次移动开始计时，收集星星可挑战满星通关。</p>
  <button class="cta" id="done">继续玩</button>`)
@@ -93,8 +93,8 @@ function win(){
  if(earned){account.rounds=0;account.coins+=10}
  syncAccount()
  beep(480,1440,.5)
- show('win',record?'冲线成功！新纪录':'冲线成功！',`<p>${course.name}用时 ${raceTime.toFixed(2)} 秒<br>收集星星 ${collected.size} / 9　·　最佳 ${best.toFixed(2)} 秒</p><p>${earned?"恭喜！获得 10 枚B 币":"通关进度 "+account.rounds+" / 4"}　余额 ${account.coins} B 币</p><button class="cta blue" id="next">换个乐园</button><button class="cta" id="buy">去商城</button>
- <button class="cta blue" id="leave">回淡宅岛</button><button class="cta" id="retry">再玩一次</button>`)
+ show('win',record?'冲线成功！新纪录':'冲线成功！',`<p>${course.name}用时 ${raceTime.toFixed(2)} 秒<br>收集星星 ${collected.size} / 9　·　最佳 ${best.toFixed(2)} 秒</p><p>${earned?"恭喜！获得 10 枚星星币":"通关进度 "+account.rounds+" / 4"}　余额 ${account.coins} 星星币</p><button class="cta blue" id="next">换个乐园</button><button class="cta" id="buy">去商城</button>
+ <button class="cta blue" id="leave">回星湾岛</button><button class="cta" id="retry">再玩一次</button>`)
  $('#next').onclick=()=>{hide();openPark()};$('#buy').onclick=()=>{hide();navigate(1)};$('#leave').onclick=hide;$('#retry').onclick=()=>{screen='';hide();change(true)}
 }
 function moveVector(){

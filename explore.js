@@ -68,12 +68,12 @@ function arrive(){
 function openPark(){
  if(screen||park)return
  goal=null
- show('rides','彩虹乐园','<p>每通关 4 次送 10 枚代币，可重复挑战。当前进度 '+account.rounds+' / 4</p><div class="rides">'+courses.map((a,i)=>'<button class="cta" data-id="'+i+'">'+(i+1)+'　'+a.name+'</button>').join('')+'</div>')
+ show('rides','彩虹乐园','<p>每通关 4 次送 10 枚星星币，可重复挑战。当前进度 '+account.rounds+' / 4</p><div class="rides">'+courses.map((a,i)=>'<button class="cta" data-id="'+i+'">'+(i+1)+'　'+a.name+'</button>').join('')+'</div>')
  document.querySelectorAll('.rides button').forEach((b,i)=>b.onclick=()=>{hide();choose(i);change(true)})
 }
 function mapDialog(){
  if(!zone.main||afloat)return sailingMap()
- show('map','淡宅岛地图','<canvas id="largeMap" width="740" height="452"></canvas><div class="destinations">'+places.map(([name],i)=>'<button data-to="'+i+'">'+name+'</button>').join('')+'</div><p>选择地点自动走过去，手动移动可随时接管。</p><button class="cta blue" id="sail">六岛地图</button>')
+ show('map','星湾岛地图','<canvas id="largeMap" width="740" height="452"></canvas><div class="destinations">'+places.map(([name],i)=>'<button data-to="'+i+'">'+name+'</button>').join('')+'</div><p>选择地点自动走过去，手动移动可随时接管。</p><button class="cta blue" id="sail">六岛地图</button>')
  $('#sail').onclick=sailingMap
  const atlas=$('#largeMap')
  drawMap(atlas,true)
@@ -328,7 +328,7 @@ function explore(){
  weather();pop()
  drawMap(mini.querySelector('canvas'))
  $('#place').textContent=focus>=0?places[focus][0]:afloat?'海上漫游':zone.name
- mini.querySelector('span').textContent=zone.main&&!afloat?'淡宅岛地图':'当前位置'
+ mini.querySelector('span').textContent=zone.main&&!afloat?'星湾岛地图':'当前位置'
  enter.lastChild.textContent='乐园'
 
  route.hidden=!goal

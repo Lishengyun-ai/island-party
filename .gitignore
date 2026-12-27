@@ -1,5 +1,14 @@
 AGENTS.md
 MEMORY.md
-蛋仔.html
+团团星球.html
 *.zip
 node_modules/
+.android-tools/
+.android-signing/
+android/build/
+*.apk
+*.idsig
+*.p12
+*.jks
+
+previous-builds/

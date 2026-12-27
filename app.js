@@ -31,7 +31,7 @@
   }
   share.onclick=async()=>{
     if(navigator.share){
-      try {await navigator.share({title:'蛋仔 · 海岛派对',text:'一起探索四季群岛，挑战十条乐园赛道！',url:base});return}
+      try {await navigator.share({title:'团团星球',text:'一起来星球，快乐滚不停！',url:base});return}
       catch(err){if(err.name==='AbortError')return}
     }
     let copied=false

@@ -53,11 +53,11 @@ function drawLobby(){
    c.fillStyle=fill;c.fillText(text[k],0,0);pop()
   }
  }
- letters('蛋仔',-34,154,['#ffff94','#ffdf21','#ffae23'])
- box(-250,6,500,112,54,'#d9417a','#fff',11)
- box(-246,6,492,98,50,'#ff6087')
- for(let m of [-1,1])gold(202*m,54,29,.18*m)
- c.textAlign='center';c.fillStyle='white';c.font='1000 66px Microsoft YaHei, sans-serif';c.fillText('海 岛 派 对',0,79)
+ letters('团团星球',-34,142,['#ffff94','#ffdf21','#ffae23'])
+ box(-317,6,634,106,54,'#d9417a','#fff',11)
+ box(-313,6,626,94,50,'#ff6087')
+ for(let m of [-1,1])gold(271*m,54,22,.18*m)
+ c.textAlign='center';c.fillStyle='white';c.font='1000 38px Microsoft YaHei, sans-serif';c.fillText('一起来星球，快乐滚不停！',0,67)
  pop()
  for(let j of [-1,1,0]){
   const y=(j?116:161)+sin(t*2.4+j)*11+max(0,H-910)*.09
@@ -78,7 +78,7 @@ function enterIsland(){
 function startLobby(){
  $('#stage').hidden=true
  goal=null;clearInputs();screen='lobby';document.body.classList.add('lobby')
- $('#start span').textContent=readLocal(keyFor('place'))?'点击任意空白处继续游玩':'点击任意空白处进入淡宅岛'
+ $('#start span').textContent=readLocal(keyFor('place'))?'点击任意空白处继续游玩':'点击任意空白处进入星湾岛'
  $('#start').onclick=enterIsland;drawLobby()
 }
 function headerIcons(){
@@ -124,11 +124,11 @@ function grantLevels(){
 function eventsPanel(){
  goal=null
  const level=homeLevel()
- show('events','活动中心',`<div class="task"><h2>乐园冲刺</h2>每通关 4 次获得 10 枚B 币，奖励自动到账。
+ show('events','活动中心',`<div class="task"><h2>乐园冲刺</h2>每通关 4 次获得 10 枚星星币，奖励自动到账。
  <progress value="${account.rounds}" max="4"></progress>已通关 ${account.rounds} / 4 次
  <button class="cta" id="goPlay">去乐园</button></div>
- <div class="task"><h2>我的家园</h2>睡觉、吃饭、玩耍都能获得经验，每级奖励等级 × 10 枚 B 币，10 级封顶。
- <progress value="${account.xp}" max="180"></progress>${level} 级 · ${'累计等级奖励 '+(account.claimed*(account.claimed+1)*5)+' 枚 B 币'}
+ <div class="task"><h2>我的家园</h2>睡觉、吃饭、玩耍都能获得经验，每级奖励等级 × 10 枚星星币，10 级封顶。
+ <progress value="${account.xp}" max="180"></progress>${level} 级 · ${'累计等级奖励 '+(account.claimed*(account.claimed+1)*5)+' 枚星星币'}
  <button class="cta blue" id="goHouse">回家</button></div>`)
  $('#goHouse').onclick=()=>{hide();visitHome()}
  $('#goPlay').onclick=()=>{hide();openPark()}
@@ -228,7 +228,7 @@ function visitHome(){
 function homeStatus(message){
  const level=homeLevel(),value=level===10?20:account.xp%20
  $('#level').innerHTML='<b>家园 '+level+' 级</b><progress max="20" value="'+value+'"></progress>'+(level===10?'已满级':value+' / 20 经验')
- $('#life').textContent=message||(level===10?'10 级奖励 100 枚 B 币已到账':'每次互动 +5 经验，下一级奖励 ' + ((level+1)*10) + ' 枚 B 币')
+ $('#life').textContent=message||(level===10?'10 级奖励 100 枚星星币已到账':'每次互动 +5 经验，下一级奖励 ' + ((level+1)*10) + ' 枚星星币')
 }
 function life(action){
  if(homeAction!==-1&&performance.now()-homeStart<900)return
@@ -240,7 +240,7 @@ function life(action){
   msg+='　经验 +5'
   if(homeLevel()>old)msg+='　升级啦！'
   const reward=grantLevels()
-  if(reward)msg='恭喜升到 '+homeLevel()+' 级！'+reward+' 枚 B 币已到账'
+  if(reward)msg='恭喜升到 '+homeLevel()+' 级！'+reward+' 枚星星币已到账'
   syncAccount()
  }else msg+='　家园已满级'
  homeStatus(msg);beep(330,homeLevel()>old?1500:720,.25)
