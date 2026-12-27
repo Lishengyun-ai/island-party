@@ -151,7 +151,7 @@ function onlineTick(){
  const enabled=screen!=='lobby'&&!park&&screen!=='room'&&!document.hidden&&location.protocol!=='file:'
  if(!enabled||!view3){
    $('#presence').textContent=view3?'单人离线':'兼容模式 · 单人'
-   if(wsConn){wsConn.close();wsConn=null}
+   if(wsConn){wsConn.close();wsConn=null;socialUI.reset()}
    remote=[];linked=false;activeRoom=-1;return
  }
  if(!wsConn&&navigator.onLine&&Date.now()>=nextConnect){
@@ -161,9 +161,10 @@ function onlineTick(){
   sock.onmessage=e=>{
    if(wsConn!==sock)return
    const data=JSON.parse(e.data)
-   if(data.id){localId=data.id;return}
+   if(data.type){socialUI.handle(data);return}
+   if(data.id){localId=data.id;socialUI.join(sock);return}
    if(data.full!==undefined&&data.full===zone.id){
-     if(++rejected>=6){rejected=0;nextConnect=Date.now()+15000;sock.close();wsConn=null;linked=false;remote=[];toast("六座岛都已满员，稍后会自动重试",5);return}
+     if(++rejected>=6){rejected=0;nextConnect=Date.now()+15000;sock.close();wsConn=null;linked=false;remote=[];socialUI.reset();toast("六座岛都已满员，稍后会自动重试",5);return}
      lastFull=data.full;resetTrip();goal=null
      const other=data.previous>=0?data.previous:(zone.id+1)%6
      if(screen)hide()
@@ -171,9 +172,9 @@ function onlineTick(){
    }
    if(data.island!==zone.id||!data.players)return
    rejected=0;linked=true;activeRoom=data.island
-   remote=data.players.filter(a=>a[0]!==localId)
+   remote=data.players.filter(a=>a[0]!==localId);socialUI.sync(zone.id)
   }
-  sock.onclose=()=>{if(sock===wsConn){wsConn=null;remote=[];linked=false;nextConnect=Date.now()+3000}}
+  sock.onclose=()=>{if(sock===wsConn){wsConn=null;remote=[];linked=false;socialUI.reset();nextConnect=Date.now()+3000}}
  }
  if(wsConn?.readyState===1&&wsConn.bufferedAmount<4096){
    wsConn.send(JSON.stringify([zone.id,Math.round(p.x),Math.round(p.y),Math.round(p.h+altitude),heading,skin,account.face,riding,vehicle,+p.moving,p.angle,+!!p.dive,+(Date.now()<waveUntil)]))

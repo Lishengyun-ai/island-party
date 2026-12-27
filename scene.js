@@ -47,8 +47,8 @@ const view3=(()=>{
  }
  const ball=(...a)=>mesh('ball',...a),bud=(...a)=>mesh('bud',...a),cube=(...a)=>mesh('box',...a),tube=(...a)=>mesh('disc',...a)
  function coin(x,y,z,r,ry=0,col='#ffc125'){mesh('star',col,x,y,z,r,r,r,ry)}
- function label(text,x,y,z,col='#2871b9',w=285){
-  const key=text+col
+ function label(text,x,y,z,col='#2871b9',w=285,owner=''){
+  const key=text+col+owner
   let entry=labels.get(key)
   if(!entry&&labels.size>55){
    for(const [key,item] of labels){
@@ -303,7 +303,9 @@ const view3=(()=>{
    cube('#b1ffff',370*i+112*sin(j),-16+sin(time+i)*2,j*370+29*sin(i),78,2,6)
   }
  }
+ const heads=[]
  function islandWorld(){
+  heads.length=0
   environment(p.x,p.y)
   const playerZone=zone.id
   if(playerZone===5)fun(time)
@@ -350,9 +352,13 @@ const view3=(()=>{
    if(ride===1||ride===2){[x,h,z]=rideSpot(ride,rideClock(),id)}
    if(!ride&&hypot(x-p.x,z-p.y)<102){x+=sin(id*2.4)*208;z+=cos(id*2.4)*208}
    human(x,z,h,ry,i,face,ride,car,move,spin,dive,wave,[])
-   label(wave?'你好 '+id:'岛友 '+id,x,h+290,z,wave?'#ea5870':'#4970ae',212)
+   const message=socialUI.bubble(a[13])
+   const top=h+(car?335:226)
+   heads.push({a,x,z,h:h+(car?163:90),top})
+   label(message||(wave?'你好！':a[14]||'岛友 '+id),x,top,z,message||wave?'#cf3769':'#3269ab',message?310:190,id)
   }
-  if(Date.now()<waveUntil)label('你好！',p.x,p.h+altitude+281,p.y,'#eb557a',196)
+  const own=socialUI.bubble(socialUI.self())
+  if(own||Date.now()<waveUntil)label(own||'你好！',p.x,p.h+altitude+(vehicle?355:281),p.y,'#eb557a',own?345:196,'self')
  }
  function trackWorld(){
   environment(800,-p.y)
@@ -481,6 +487,19 @@ const view3=(()=>{
  function click(e){
   const ray=new T.Raycaster()
   ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
+  let hit=null,nearest=Infinity
+  for(const {a,x,z,h,top} of heads){
+   if(!remote.some(r=>r[0]===a[0]))continue
+   for(const [y,r] of [[h,99],[h+68,83],[top,95]]){
+    const point=new T.Vector3(x,y,z),d=point.distanceTo(camera.position)
+    const screenPoint=point.project(camera)
+    if(screenPoint.z>1||screenPoint.z< -1)continue
+    const dx=(screenPoint.x+1)*innerWidth/2-e.clientX,dy=(1-screenPoint.y)*innerHeight/2-e.clientY
+    const radius=max(18,r*innerHeight/(2*d*Math.tan(camera.fov*PI/360)))
+    if(hypot(dx,dy*(y===top?1.7:1))<radius&&d<nearest){hit=a;nearest=d}
+   }
+  }
+  if(hit){socialUI.open(hit);return}
   const dest=new T.Vector3()
   if(!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),dest))return
   if(zone.id===5){
