@@ -7,6 +7,64 @@ const moods=['开心','眯眼笑','爱心眼','闪闪眼','眨眨眼','开怀大
 const account={vehicles:[],vehicle:0,stars:[],claimed:0,looks:[],expressions:[],souvenirs:[],xp:0,paid:false,rounds:0,coins:0,owned:[],wear:[-1,-1,-1,-1,-1],face:0,records:{}}
 try{Object.assign(account,JSON.parse(localStorage.getItem(keyFor('island'))||'{}'))}catch{}
 if(account.paid&&account.claimed===0){account.claimed=5;account.coins+=100}
+// 旧存档只有归属信息，不推算当时的成交价或时间。
+const itemGroups=['looks','owned','expressions','vehicles']
+function receiptsFor(data){
+ const rows=[],seen=new Set()
+ function append(group,id,price,at){
+  const k=group+':'+id
+  if(!itemGroups.includes(group)||!Number.isInteger(id)||!data[group].includes(id)||seen.has(k))return
+  seen.add(k)
+  const dated=Number.isSafeInteger(at)&&at>0&&at<8640000000000000&&Number.isSafeInteger(price)&&price>0
+  rows.push(dated?{group,id,price,at}:{group,id})
+ }
+ if(Array.isArray(data.receipts))for(const r of data.receipts)if(r)append(r.group,r.id,r.price,r.at)
+ for(const group of itemGroups)for(const id of data[group])append(group,id)
+ return rows
+}
+account.receipts=receiptsFor(account)
+function buyItem(group,id,price,note){
+ if(account[group].includes(id))return true
+ if(account.coins<price){
+  note.textContent='还差 '+(price-account.coins)+' 枚星星币。去四季岛找礼盒，或参加乐园活动。'
+  beep(220,120);return false
+ }
+ const receipt={group,id,price,at:Date.now()}
+ // 余额、物品、购买记录一次写入，写入失败不扣币。
+ const next={...account,coins:account.coins-price,[group]:[...account[group],id],receipts:[receipt,...account.receipts]}
+ try{localStorage.setItem(keyFor('island'),JSON.stringify(next))}
+ catch{note.textContent='存档写入失败，未扣币。请检查设备空间和浏览器存储权限。';return false}
+ account.coins=next.coins;account[group].push(id);account.receipts=next.receipts
+ return true
+}
+function purchaseHistory(store,tab){
+ show(store?'shop':'bag','购买记录','<p>已拥有 '+account.receipts.length+' 件 · 再次使用不扣星星币</p><div id="receipts"></div><button id="backToBag" class="cta blue"></button>')
+ const back=$('#backToBag')
+ back.textContent=store?'返回商城':'返回背包'
+ back.onclick=()=>wardrobe(store,tab)
+ if(!account.receipts.length)$('#receipts').textContent='还没有购买记录，买过的物品会保存在这里。'
+ for(const {group,id,price,at} of account.receipts){
+  const kind=itemGroups.indexOf(group)
+  const name=kind===0?skins[id][0]:kind===1?goods[id][1]:kind===2?moods[id]:motors[id]
+  const used=[skin,account.wear[id%5],account.face,vehicle][kind]===id
+  const row=document.createElement('button')
+  row.className='receipt';row.dataset.item=group+'-'+id
+  const title=document.createElement('strong'),detail=document.createElement('small'),action=document.createElement('span')
+  title.textContent=['皮肤','装扮','表情','载具'][kind]+' · '+name
+  detail.textContent=at?new Date(at).toLocaleString('zh-CN',{hour12:false})+' · '+price+' 星星币':'旧存档已拥有'
+  row.disabled=park&&kind===3
+  action.textContent=row.disabled?'回岛使用':used?'使用中':'使用'
+  row.append(title,detail,action)
+  row.onclick=()=>{
+   if(kind===3){useVehicle(id);return}
+   if(kind===0){skin=id;save('look',id)}
+   if(kind===1)account.wear[id%5]=id
+   if(kind===2)account.face=id
+   syncAccount();hide();toast('已使用「'+name+'」')
+  }
+  $('#receipts').append(row)
+ }
+}
 function outfit(){return {wear:account.wear,face:account.face}}
 function syncAccount(){
  save('island',JSON.stringify(account))
@@ -59,10 +117,11 @@ function clothing([tee,hat,backItem,belt,rim],back,look){
 
 function wardrobe(store=false,tab=0){
  const categories=['皮肤','装扮','表情']
- const nav='<nav>'+categories.map((s,i)=>'<button class="'+(i===tab?'active':'')+'" data-tab="'+i+'">'+s+'</button>').join('')+(park?'':'<button id="vehicleStore">载具</button>')+'</nav>'
+ const nav='<nav>'+categories.map((s,i)=>'<button class="'+(i===tab?'active':'')+'" data-tab="'+i+'">'+s+'</button>').join('')+(park?'':'<button id="vehicleStore">载具</button>')+'<button id="historyBtn">购买记录</button></nav>'
  const wallet=store?'<div class="balance">余额 '+account.coins+' 星星币　·　乐园进度 '+account.rounds+'/4</div>':''
  show(store?'shop':'bag',store?'活动商城':'我的背包',wallet+nav+'<div id="note" role="status"></div><div class="skins"></div><button class="cta" id="done">'+(store?'离开商城':'穿好了')+'</button>')
  if(!park)$('#vehicleStore').onclick=vehicles
+ $('#historyBtn').onclick=()=>purchaseHistory(store,tab)
  const note=$('#note')
  note.textContent=store?'点选商品购买并穿戴，已拥有的商品可免费换用。':['免费皮肤和已购买的皮肤都在这里','点选穿戴，再点一次卸下','点选表情立即使用'][tab]
  document.querySelectorAll('[data-tab]').forEach((b,i)=>b.onclick=()=>wardrobe(store,i))
@@ -94,10 +153,7 @@ function wardrobe(store=false,tab=0){
    c=b.firstChild.getContext('2d');push(140,125,1.04);oval(0,72,65,11,'#5685cb25');egg(preview,0,0,0,0,rear,0,style);pop();c=main
    b.onclick=()=>{
     const buying=!free&&!ownedIds.includes(i)
-    if(buying){
-     if(account.coins<price){note.textContent='还差 '+(price-account.coins)+' 枚星星币。去四季岛找礼盒，或参加乐园活动。';beep(220,120);return}
-     account.coins-=price;ownedIds.push(i)
-    }
+    if(buying&&!buyItem(itemGroups[tab],i,price,note))return
     if(tab===1)account.wear[group]=chosen?-1:i
     else if(tab===0){skin=i;save('look',skin)}
     else account.face=i

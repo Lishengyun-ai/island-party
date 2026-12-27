@@ -59,7 +59,7 @@ function count(){
 function player(x,y){return {x,y,h:0,v:0,dx:0,dy:-1,roll:0,angle:0,dive:0,cool:0,airDive:false,walk:0,moving:false,boost:0,shield:0}}
 const islandLoot=new Set();account.stars.forEach(i=>collected.add(i))
 function change(toPark){
- if(!toPark){city=null;document.body.classList.remove('inCity');$('#cityBar').hidden=true}
+ if(!toPark){water=null;document.body.classList.remove('inWater');city=null;document.body.classList.remove('inCity');$('#cityBar').hidden=true}
  resetTrip()
  if(!park){islandLoot.clear();collected.forEach(i=>islandLoot.add(i))}
  const returning=park&&!toPark;park=toPark;goal=null;yaw=0;focus=-1;clearInputs();collected.clear();particles.length=0
@@ -69,7 +69,7 @@ function change(toPark){
  $('#where').hidden=enter.hidden=park
  $('#brand').hidden=$('#guide').hidden=park;route.hidden=true
  $('#toast').hidden=true;toastTime=0;count()
- if(park&&!city)toast(course.name+'  ·  向前跑，跳过断桥！',2)
+ if(park&&!city&&!water)toast(course.name+'  ·  向前跑，跳过断桥！',2)
  beep(360,900,.26)
 }
 function show(type,title,html){
@@ -81,6 +81,7 @@ function hide(){
  screen='';modal.close();clearInputs();document.activeElement.blur()
 }
 function help(){
+ if(water){waterMenu();return}
  if(city){
   show('help','元素城 · 第 '+city.level+' 关','<p>'+elementRules[city.mode][1]+'</p><p>点格子移动，或使用摇杆、方向键。冰面上点击想滑行的方向。推岩石时，站在它旁边再点它。</p><p>每关自动保存通关进度，和乐园共用每四关 10 枚星星币奖励。</p>')
   return
@@ -108,6 +109,7 @@ function moveVector(){
  let d=max(1,hypot(x,y));return [x/d,y/d]
 }
 function act(a){
+ if(water)return
  if(city)return
  if(riding){disembark();return}
  if(aircraft()&&a==='dive')return
@@ -138,6 +140,7 @@ window.addEventListener('keydown',e=>{
  if(screen)return
  if(e.code==='Escape'){help();return}
  if(e.code==='Enter'&&!park){e.preventDefault();if(!e.repeat){if(focus===1)shop();else if(focus===8)visitHome();else enter.click()}return}
+ if(water&&!e.repeat&&e.code==='Enter'){waterMenu();return}
  if(city&&!e.repeat){
   const d={KeyD:1,KeyA:-1,KeyW:-city.n,KeyS:city.n,ArrowUp:-city.n,ArrowDown:city.n,ArrowLeft:-1,ArrowRight:1}[e.code]
   if(d)city.queue=[d]
@@ -181,6 +184,7 @@ function update(dt){
   let a=particles[i];a.x+=a.vx*dt;a.y+=a.vy*dt;a.h+=a.vh*dt;a.vh-=820*dt
   if((a.life-=dt)<0)particles.splice(i,1)
  }
+ if(water){waterStep(dt);return}
  if(city){updateCity(dt);return}
  if(!park&&tickTravel(dt))return
  let [x,y]=park?moveVector():walkIsland(dt)
@@ -189,9 +193,10 @@ function update(dt){
  if(p.moving&&!p.dive){p.dx=x;p.dy=y}
  if(p.moving||p.roll||p.dive)started=true
  if(park&&started)raceTime+=dt
- let speed=(park?412:vehicle?[0,820,1040,1420][vehicle]:afloat?980:390)*(p.boost?1.58:1)
+ let speed=(park?412:vehicle?[0,820,1040,1420][vehicle]:afloat?780:390)*(p.boost?1.58:1)
+ if(surfing()){p.dive=p.roll=p.angle=0;speed=780}
  if((p.dive||p.roll)&&!vehicle){
-   x=p.dx;y=p.dy;speed=!park&&afloat?1440:p.dive?798:634
+   x=p.dx;y=p.dy;speed=p.dive?798:634
    p.angle=p.roll?(p.angle+(p.dx<0?-1:1)*dt*12):0
    if(!p.h&&time-steps>.05){burst(2);steps=time}
  }
@@ -285,7 +290,8 @@ function track(){
 }
 function sy(y){return park?614+(p.y-y)*.63:y}
 function render(){
- statusUI();if(render3D())return
+ statusUI();waterStatus();if(render3D())return
+ if(water){flatWater();return}
  if(city){flatCity();return}
  let w=innerWidth,h=innerHeight,dpr=min(2,devicePixelRatio)
  if(world.width!==Math.round(w*dpr)||world.height!==Math.round(h*dpr)){
@@ -297,7 +303,7 @@ function render(){
  for(let a of ['jump','roll','dive'])$('#'+a).classList.toggle('pressed',pressed.has(a)||!!p[a]||(a==='jump'&&p.h>0))
  if(!park){
   zoom=min(h/920,w/790);vw=w/zoom;vh=h/zoom
-  c.setTransform(dpr*zoom,0,0,dpr*zoom,0,0);explore();return
+  c.setTransform(dpr*zoom,0,0,dpr*zoom,0,0);flatIsland();return
  }
  camX=800;camY=482
  let left=w/2-camX*zoom,top=h/2-camY*zoom

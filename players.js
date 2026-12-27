@@ -33,25 +33,47 @@ function useProfile(id){
  catch{alert('请允许本地存储后再切换玩家')}
 }
 function playersMenu(){
- const dialog=$('#appPanel'),names=roster()
- $('#panelTitle').textContent='玩家存档'
- $('#panelBody').innerHTML='<p>进度保存在当前浏览器。换设备前请导出存档。</p><nav id="members"></nav><input id="nickname" maxlength="10" placeholder="新玩家昵称" aria-label="新玩家昵称"><button class="cta" id="newPlayer">新建</button><p><button id="exportSave">导出我的存档</button>　<button id="importSave">导入为新玩家</button></p><input type="file" hidden id="openSave" accept=".json">'
- for(const [id,name] of Object.entries(names)){
-  const b=document.createElement('button');b.textContent=name;b.classList.toggle('active',id===profile)
-  b.onclick=()=>id===profile?dialog.close():useProfile(id);$('#members').append(b)
- }
+ const dialog=$('#appPanel')
+ $('#panelTitle').textContent='当前存档 · '+(roster()[profile]||guest(profile))
+ $('#panelBody').innerHTML='<p>输入原来的存档名继续玩，或输入新名字创建独立存档。请记住名字，进度只保存在这台设备的当前浏览器。</p><form id="switchSave"><input id="nickname" maxlength="10" autocomplete="off" required placeholder="请输入存档名" aria-label="存档名"><button class="cta" id="newPlayer">继续</button></form><p id="saveTip" role="status"></p><p><button id="exportSave">导出我的存档</button>　<button id="importSave">导入为新玩家</button></p><input type="file" hidden id="openSave" accept=".json">'
+ cloudPanel()
+ const field=$('#nickname'),tip=$('#saveTip')
  function add(name,data,look,place){
-  const id=crypto.randomUUID()
-  names[id]=name.slice(0,10)||guest(id)
+  const names=roster()
+  const id=crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)
+  let label=name.slice(0,10)||guest(id),n=1
+  while(Object.values(names).includes(label)){
+   const suffix=String(++n)
+   label=name.slice(0,10-suffix.length)+suffix
+  }
+  names[id]=label
   try{
    if(data){localStorage.setItem(keyFor('island',id),JSON.stringify(data));localStorage.setItem(keyFor('look',id),look);if(place)localStorage.setItem(keyFor('place',id),JSON.stringify(place))}
    localStorage.setItem('isle.names',JSON.stringify(names));useProfile(id)
   }catch{alert('当前设备无法写入存档')}
  }
- $('#newPlayer').onclick=()=>add($('#nickname').value.trim())
+ let pending=''
+ field.oninput=()=>{pending='';tip.textContent='';$('#newPlayer').textContent='继续'}
+ $('#switchSave').onsubmit=e=>{
+  e.preventDefault()
+  const name=field.value.trim()
+  if(!name){tip.textContent='请输入存档名';return}
+  const matches=Object.entries(roster()).filter(([,v])=>v===name)
+  if(matches.length===1){const id=matches[0][0];if(id===profile)dialog.close();else useProfile(id);return}
+  if(matches.length>1){
+   tip.textContent='有同名旧档，请选择：'
+   matches.forEach(([id],i)=>{
+    const b=document.createElement('button')
+    b.type='button';b.textContent=name+' · '+(i+1);b.onclick=()=>useProfile(id);tip.append(b)
+   });return
+  }
+  if(name===pending){add(name);return}
+  pending=name;tip.textContent='没找到「'+name+'」。确认创建新存档？旧进度会保留。'
+  $('#newPlayer').textContent='确认新建'
+ }
  $('#exportSave').onclick=()=>{
   const a=document.createElement('a')
-  a.download='团团星球-存档.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,name:names[profile],skin,account,place:JSON.parse(readLocal(keyFor("place")))})],{type:'application/json'}))
+  a.download='团团星球-存档.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,name:roster()[profile],skin,account,place:JSON.parse(readLocal(keyFor("place")))})],{type:'application/json'}))
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  $('#importSave').onclick=()=>$('#openSave').click()
@@ -75,6 +97,7 @@ function playersMenu(){
    }
    if(Number.isSafeInteger(d.cityLevel)&&d.cityLevel>0)clean.cityLevel=d.cityLevel
    clean.records={};for(let i=0;i<10;i++)if(Number.isFinite(d.records?.[i]))clean.records[i]=d.records[i]
+   clean.receipts=receiptsFor({...clean,receipts:d.receipts})
    add(b.name+'副本',clean,b.skin,b.place)
   }catch{alert('无法读取这份存档，请选择从游戏导出的 JSON 文件。')}
  }
@@ -109,16 +132,23 @@ function disembark(){
   yaw=0;const [x,z]=stations[riding];p=player(x,fairZ+z+490);resetTrip();clearInputs()
  }
 }
+function surfing(){return !park&&afloat&&!vehicle}
 function vehicles(){
- show('vehicles','我的载具','<p>飞行滑板、小汽车和飞机每辆 20 枚星星币。飞行时用升降按钮或 R、F 调整高度。</p><div class="rides">'+motors.map((name,i)=>'<button class="cta" data-car="'+i+'">'+name+(i&&!account.vehicles.includes(i)?' · 20 星星币':vehicle===i?' ✓':'')+'</button>').join('')+'</div><p id="cash">余额 '+account.coins+' 星星币</p>')
+ show('vehicles','我的载具','<button id="ponyRide" class="cta">小马冲浪板 · 免费出海</button><p>步行入海自动上板，速度为走路的两倍。飞行滑板、小汽车和飞机每辆 20 枚星星币。飞行时用升降按钮或 R、F 调整高度。</p><div class="rides">'+motors.map((name,i)=>'<button class="cta" data-car="'+i+'">'+name+(i&&!account.vehicles.includes(i)?' · 20 星星币':vehicle===i?' ✓':'')+'</button>').join('')+'</div><p id="cash">余额 '+account.coins+' 星星币</p>')
+ $('#ponyRide').onclick=()=>{
+  hide();disembark();resetTrip();clearInputs();goal=null;focus=-1
+  if(!afloat)p=player(0,-7650)
+  yaw=0;heading=1.05;seaUpdate();rememberPlace();toast('小马冲浪板 · 靠岸自动下板')
+ }
  document.querySelectorAll('[data-car]').forEach((b,i)=>b.onclick=()=>{
-   if(i&&!account.vehicles.includes(i)){
-    if(account.coins<20){$('#cash').textContent='还差 '+(20-account.coins)+' 枚星星币';return}
-    account.coins-=20;account.vehicles.push(i)
-   }
-   hide();disembark();goal=null;vehicle=i;altitude=i===1?155:i===3?390:0
-   p.roll=p.dive=p.h=p.v=0;account.vehicle=i;syncAccount()
+   if(i&&!buyItem('vehicles',i,20,$('#cash')))return
+   useVehicle(i)
  })
+}
+function useVehicle(i){
+ if(park||i&&!account.vehicles.includes(i))return
+ hide();disembark();goal=null;vehicle=i;altitude=i===1?155:i===3?390:0
+ p.roll=p.dive=p.h=p.v=0;account.vehicle=i;syncAccount();rememberPlace()
 }
 function aircraft(){return !park&&(vehicle===1||vehicle===3)}
 function tickTravel(dt){
@@ -141,7 +171,7 @@ $('#wave').onclick=()=>{waveUntil=Date.now()+2800;beep(370,760)}
 function statusUI(){
  $('#extra').hidden=park
  $('#fair').textContent=riding?'下车':'游乐岛'
- $('#cars').textContent=vehicle?motors[vehicle]:'载具'
+ $('#cars').textContent=surfing()?'冲浪中':vehicle?motors[vehicle]:'载具'
  $('#heightKeys').hidden=!aircraft()
  $('#actions').hidden=!!riding
  joy.hidden=!!riding
@@ -149,8 +179,8 @@ function statusUI(){
 let rejected=0,wsConn,localId=0,nextConnect=0,waveUntil=0,activeRoom=-1,lastFull=-1
 function onlineTick(){
  const enabled=screen!=='lobby'&&!park&&screen!=='room'&&!document.hidden&&location.protocol!=='file:'
- if(!enabled||!view3){
-   $('#presence').textContent=view3?'单人离线':'兼容模式 · 单人'
+ if(!enabled){
+   $('#presence').textContent='单人离线'
    if(wsConn){wsConn.close();wsConn=null;socialUI.reset()}
    remote=[];linked=false;activeRoom=-1;return
  }

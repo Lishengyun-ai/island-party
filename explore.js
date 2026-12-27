@@ -68,7 +68,8 @@ function arrive(){
 function openPark(){
  if(screen||park)return
  goal=null
- show('rides','彩虹乐园','<button class="cta blue" id="cityPlay">元素城 · 无限闯关 · 第 '+cityLevel()+' 关</button><p>每通关 4 次送 10 枚星星币，可重复挑战。当前进度 '+account.rounds+' / 4</p><div class="rides">'+courses.map((a,i)=>'<button class="cta" data-id="'+i+'">'+(i+1)+'　'+a.name+'</button>').join('')+'</div>')
+ show('rides','彩虹乐园','<button class="cta" id="poolPlay">水上乐园 · 六条滑梯</button><button class="cta blue" id="cityPlay">元素城 · 无限闯关 · 第 '+cityLevel()+' 关</button><p>每通关 4 次送 10 枚星星币，可重复挑战。当前进度 '+account.rounds+' / 4</p><div class="rides">'+courses.map((a,i)=>'<button class="cta" data-id="'+i+'">'+(i+1)+'　'+a.name+'</button>').join('')+'</div>')
+ $('#poolPlay').onclick=waterMenu
  $('#cityPlay').onclick=enterCity
  document.querySelectorAll('.rides button').forEach((b,i)=>b.onclick=()=>{hide();choose(i);change(true)})
 }
@@ -159,7 +160,7 @@ function worldInput(){
  enter.onclick=openPark
  route.onclick=()=>{goal=null}
  world.onpointerdown=e=>{
-  if(park||screen||lookDrag)return
+  if((park&&!water)||screen||lookDrag)return
   lookDrag={x:e.clientX,y:e.clientY,angle:yaw,id:e.pointerId,moved:false}
   world.setPointerCapture(e.pointerId)
  }
@@ -305,7 +306,7 @@ function explore(){
     else dot(u*focal/z,horizon+(heightCam-a.h)*focal/z,6+a.life*11,'#fffbe0cc')
    }
    c.globalAlpha=1;push(0,Y,s)
-   if(afloat)lifeRing();else oval(0,0,76-p.h*.16,20,'#91552044')
+   if(surfing())flatBoard();else if(afloat)lifeRing();else oval(0,0,76-p.h*.16,20,'#91552044')
    push(0,-69-p.h-(p.moving?abs(sin(p.walk))*6:sin(time*3)*2),1,p.dive?p.dx*.78:0)
    let active=p.moving||p.roll||p.dive
    egg(skin,time,p.h?1.35:p.walk,p.angle,p.dive?1:0,active&&p.dy<-.45,active?p.dx*15:0,outfit())

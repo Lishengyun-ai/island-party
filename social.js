@@ -144,7 +144,7 @@ const socialUI=(()=>{
  function refresh(){
   $('#friends').textContent='好友'+(invites.size?' ('+invites.size+')':'')
   $('#chat').textContent='聊天'+(unread?' ('+min(unread,99)+')':'')
-  const status=location.protocol==='file:'?'离线版不支持联机，请用网页版或安卓 APP':!view3?'当前设备处于单人兼容模式':!ready?'正在连接联机服务…':''
+  const status=location.protocol==='file:'?'离线版不支持联机，请用网页版或安卓 APP':!ready?'正在连接联机服务…':''
   if(screen==='chat'&&$('#words')){
    $('#words').placeholder=status||'说点什么…'
    $('#words').disabled=!!status
