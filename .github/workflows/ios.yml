@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -18,19 +18,23 @@ jobs:
         run: xcodebuild -quiet -project ios/Planet.xcodeproj -target Planet -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO
       - name: Compile for Simulator
         run: xcodebuild -quiet -project ios/Planet.xcodeproj -target Planet -configuration Debug -sdk iphonesimulator CONFIGURATION_BUILD_DIR="$PWD/sim" CODE_SIGNING_ALLOWED=NO
-      - name: Launch
-        run: |
-          id=$(xcrun simctl list devices available -j | jq -er '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl bootstatus "$id" -b
-          xcrun simctl install "$id" sim/Planet.app
-          xcrun simctl launch "$id" io.github.lishengyunai.islandparty
-          sleep 12
-          xcrun simctl io "$id" screenshot preview.png
-          ditto -c -k --keepParent sim/Planet.app Simulator.zip
+      - run: ditto -c -k --keepParent sim/Planet.app Simulator.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: iPhone-preview
-          path: |
-            preview.png
-            Simulator.zip
+          name: Simulator
+          path: Simulator.zip
+          retention-days: 3
+      - name: Launch
+        timeout-minutes: 6
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -er '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
+          xcrun simctl boot "$id"
+          xcrun simctl install "$id" sim/Planet.app
+          xcrun simctl launch "$id" io.github.lishengyunai.islandparty
+          sleep 20
+          xcrun simctl io "$id" screenshot preview.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: preview.png
           retention-days: 3
