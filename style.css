@@ -226,3 +226,13 @@ body:not(.lobby) .appTools{display:none}
 
 #profiles{display:block}
 @media(max-width:470px){.appTools{gap:5px;right:8px}.appTools button{padding:7px 9px;font-size:14px}}
+
+#extra #city{background:linear-gradient(115deg,#4140bf,#b355ee);grid-column:1/-1}
+.inCity #actions,.inCity #score,.inCity #mall,.inCity #wallet{display:none!important}
+#cityBar{position:absolute;top:2vh;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 14px;color:white;background:#223873ed;border:2px solid white;border-radius:22px;text-align:center;padding:7px 14px;font-size:clamp(12px,1.85vh,21px);white-space:nowrap}
+#cityTask{font-size:1.2em;color:#ffe581}
+#cityHint{grid-column:1}
+#cityReset{grid-column:2;grid-row:1/3;border-radius:18px;background:#ffdf66;color:#894021;padding:8px 12px}
+.inCity #toast{top:auto;bottom:3%}
+@media(max-aspect-ratio:1/1){#cityBar{top:14vh}.inCity #stats{left:84px;right:auto;top:10px}}
+@media(max-height:490px) and (orientation:landscape){#cityBar{font-size:11px;padding:4px 9px}.inCity #stats{font-size:12px}}

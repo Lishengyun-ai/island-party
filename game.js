@@ -59,6 +59,7 @@ function count(){
 function player(x,y){return {x,y,h:0,v:0,dx:0,dy:-1,roll:0,angle:0,dive:0,cool:0,airDive:false,walk:0,moving:false,boost:0,shield:0}}
 const islandLoot=new Set();account.stars.forEach(i=>collected.add(i))
 function change(toPark){
+ if(!toPark){city=null;document.body.classList.remove('inCity');$('#cityBar').hidden=true}
  resetTrip()
  if(!park){islandLoot.clear();collected.forEach(i=>islandLoot.add(i))}
  const returning=park&&!toPark;park=toPark;goal=null;yaw=0;focus=-1;clearInputs();collected.clear();particles.length=0
@@ -68,7 +69,7 @@ function change(toPark){
  $('#where').hidden=enter.hidden=park
  $('#brand').hidden=$('#guide').hidden=park;route.hidden=true
  $('#toast').hidden=true;toastTime=0;count()
- if(park)toast(course.name+'  ·  向前跑，跳过断桥！',2)
+ if(park&&!city)toast(course.name+'  ·  向前跑，跳过断桥！',2)
  beep(360,900,.26)
 }
 function show(type,title,html){
@@ -80,6 +81,10 @@ function hide(){
  screen='';modal.close();clearInputs();document.activeElement.blur()
 }
 function help(){
+ if(city){
+  show('help','元素城 · 第 '+city.level+' 关','<p>'+elementRules[city.mode][1]+'</p><p>点格子移动，或使用摇杆、方向键。冰面上点击想滑行的方向。推岩石时，站在它旁边再点它。</p><p>每关自动保存通关进度，和乐园共用每四关 10 枚星星币奖励。</p>')
+  return
+ }
  show('help','怎么玩',`<p>点击地面让团团行走，拖动空白处或按 Q、E 转动视角。<br>点小地图选择目的地，也能自己走到彩虹门和活动商城。<br>点击六岛地图可直接登岛，点重力秘方改变跳跃高度。<br>每通关 4 次乐园获得 10 枚星星币，可重复挑战。</p>
  <p>拖动左下摇杆，或用 WASD / 方向键走路。<br>空格跳跃，可以跳过旋转杆。Shift 滚动加速。<br>按 F 向前扑，空中也能再扑一次。按 B 打开背包。</p>
  <p>踩上箭头加速，落水后从最近的存档点继续。<br>第一次移动开始计时，收集星星可挑战满星通关。</p>
@@ -103,6 +108,7 @@ function moveVector(){
  let d=max(1,hypot(x,y));return [x/d,y/d]
 }
 function act(a){
+ if(city)return
  if(riding){disembark();return}
  if(aircraft()&&a==='dive')return
  if(screen)return
@@ -132,6 +138,10 @@ window.addEventListener('keydown',e=>{
  if(screen)return
  if(e.code==='Escape'){help();return}
  if(e.code==='Enter'&&!park){e.preventDefault();if(!e.repeat){if(focus===1)shop();else if(focus===8)visitHome();else enter.click()}return}
+ if(city&&!e.repeat){
+  const d={KeyD:1,KeyA:-1,KeyW:-city.n,KeyS:city.n,ArrowUp:-city.n,ArrowDown:city.n,ArrowLeft:-1,ArrowRight:1}[e.code]
+  if(d)city.queue=[d]
+ }
  if(['KeyQ','KeyE','KeyR'].includes(e.code)){keys.add(e.code);return}
  if(!(e.code in map)&&!['KeyA','KeyD','KeyW','KeyS','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return
  e.preventDefault();keys.add(e.code)
@@ -171,6 +181,7 @@ function update(dt){
   let a=particles[i];a.x+=a.vx*dt;a.y+=a.vy*dt;a.h+=a.vh*dt;a.vh-=820*dt
   if((a.life-=dt)<0)particles.splice(i,1)
  }
+ if(city){updateCity(dt);return}
  if(!park&&tickTravel(dt))return
  let [x,y]=park?moveVector():walkIsland(dt)
  if(screen)return
@@ -275,6 +286,7 @@ function track(){
 function sy(y){return park?614+(p.y-y)*.63:y}
 function render(){
  statusUI();if(render3D())return
+ if(city){flatCity();return}
  let w=innerWidth,h=innerHeight,dpr=min(2,devicePixelRatio)
  if(world.width!==Math.round(w*dpr)||world.height!==Math.round(h*dpr)){
    world.width=Math.round(w*dpr);world.height=Math.round(h*dpr)

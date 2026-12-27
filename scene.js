@@ -57,7 +57,7 @@ const view3=(()=>{
   }
   if(!entry){
    const cv=document.createElement('canvas');cv.width=512;cv.height=136
-   const a=cv.getContext('2d');a.beginPath();a.roundRect(6,6,500,124,56);a.fillStyle=col;a.fill();a.strokeStyle='#fff';a.lineWidth=9;a.stroke()
+   const a=cv.getContext('2d');a.beginPath();a.roundRect(/^\d$/.test(text)?194:6,6,/^\d$/.test(text)?124:500,124,56);a.fillStyle=col;a.fill();a.strokeStyle='#fff';a.lineWidth=9;a.stroke()
    a.textAlign='center';a.textBaseline='middle';a.fillStyle='#fff';a.font='900 72px Microsoft YaHei';a.fillText(text,256,72,452)
    const texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace
    entry=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));labels.set(text+col,entry);scene.add(entry)
@@ -78,6 +78,7 @@ const view3=(()=>{
  })
  function begin(w,h,inside=false){
   if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false)
+  if(camera.view?.enabled)camera.clearViewOffset()
   camera.aspect=w/h;camera.fov=inside?39:w<h?65:52;camera.updateProjectionMatrix()
   for(const b of Object.values(batches))b.count=0
   labels.forEach(s=>s.visible=false)
@@ -378,9 +379,75 @@ const view3=(()=>{
   label('终点',800,260,-finish,'#dc487b',353)
   $('#stats').textContent=Math.floor(clamp(p.y/finish,0,1)*100)+'%　'+raceTime.toFixed(1)+' 秒'
  }
+ function cityWorld(){
+  const g=city,n=g.n,u=tileSize
+  const [, ,base,floor]=elementRules[g.mode]
+  const w=n*u
+  environment(0,0)
+  if(g.mode!==5)cube(base,0,-89,0,w+108,152,w+108)
+  // 城外塔楼和城墙留在可操作区域之外。
+  for(let m of [-1,1])for(let j=-6;j<=6;j++){
+   const x=m*(w*.73+abs(j%3)*116),z=j*244,h=99+66*(j*j%5)
+   cube(base,x,h/2-30,z,184,h,188)
+   cube(white,x,h-28,z,201,24,200)
+   mesh('cone',g.mode%2?'#fd8191':'#ffbc4a',x,h+73,z,131,188,131)
+   for(let k of [-1,1])cube('#fff3ac',x+45*k,h-83,z+95,27,58,5)
+  }
+  for(let m of [-1,1])for(let k of [-1,1]){
+   const x=m*(w/2+126),z=k*(w/2+40)
+   tube(base,x,31,z,87,300,87);tube(white,x,183,z,94,26,94)
+   coin(x,282,z,71,time)
+  }
+  for(const i of g.cells){
+   const [a,b]=cityPos(i),x=a*u,z=b*u
+   const hot=cityHot(i),rock=g.rocks.includes(i),goal=g.goals.includes(i)
+   const num=cityNumber(i)
+   if(g.mode===5&&g.walls.has(i))continue
+   cube(hot?'#ff4150':floor,x,-26,z,u-7,52,u-7)
+   if(g.walls.has(i)){
+    cube(base,x,64,z,u-6,128,u-6);cube('#525787',x,136,z,u-23,18,u-23)
+    if(g.mode===0)bud('#3ebb6b',x,163,z,93,56,90)
+    continue
+   }
+   if(hot){
+    const t=g.elapsed/g.period
+    mesh('cone','#ffb218',x,650*(1-t)+37,z,36,94,36)
+    for(const s of [-1,1])cube('#fff3ac',x,5,z,136,7,19,s*PI/4)
+   }
+   if(goal&&g.mode!==5){
+    const col=rock||g.mode===1&&!num?'#23ce8b':'#ff8329'
+    tube(col,x,7,z,89,14,89)
+    mesh('tire',white,x,16,z,70,70,70,0,PI/2)
+    if(g.mode===0)mesh('star','#ffce12',x,76+sin(time*4+i)*12,z,70,70,70,0,-1.07,time*.45)
+    if(g.mode===4){
+     for(let s of [-1,1])mesh('cone','#228bff',x,91+41*s,z,59,89,59,0,s===1?0:PI)
+    }
+    if(num)label(String(num),x,90,z,num===g.hits+1?'#fd8239':'#654ecf',366)
+   }
+   if(rock){
+    cube(goal?'#27b897':'#945133',x,85,z,143,143,143)
+    cube(goal?'#7bedb0':'#d38d52',x,158,z,121,12,121)
+    cube(white,x,167,z,54,8,54,PI/4)
+   }
+  }
+  const [x,z]=cityPlayer()
+  human(x*u,z*u,16,g.delay?g.face:0,skin,account.face,0,0,!!g.delay,g.delay?0:-.74,0,false,account.wear)
+  const d=w*max(1.42,1.21/camera.aspect)/(2*Math.tan(camera.fov*PI/360))
+  camera.position.set(0,d*.9,d*.436);camera.lookAt(0,0,0)
+  camera.setViewOffset(canvas.width,canvas.height,0,-canvas.height*.036,canvas.width,canvas.height)
+  finishScene()
+ }
+ function cityClick(e){
+  const ray=new T.Raycaster(),v=new T.Vector3()
+  ray.setFromCamera(new T.Vector2(e.clientX*2/innerWidth-1,1-e.clientY*2/innerHeight),camera)
+  if(!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),v))return
+  const n=city.n,x=Math.floor(v.x/tileSize+n/2),z=Math.floor(v.z/tileSize+n/2)
+  if(x>=0&&x<n&&z>=0&&z<n)cityTap(x+z*n)
+ }
  function game(){
   const density=min(1.5,devicePixelRatio,1630/max(innerWidth,innerHeight))
   begin(Math.round(innerWidth*density),Math.round(innerHeight*density))
+  if(city){cityWorld();return}
   const px=p.x,pz=park?-p.y:p.y
   if(park)trackWorld();else islandWorld()
   const flight=p.h+altitude
@@ -421,7 +488,7 @@ const view3=(()=>{
   }
   if(!riding)goal={x:clamp(dest.x,-limits[0],limits[0]),y:clamp(dest.z,-limits[1],limits[1]),index:-1}
  }
- return {game,room,click}
+ return {game,room,click,cityClick}
 })()
 function click3D(e){if(!view3)return false;view3.click(e);return true}
 function renderRoom(t,a){if(!view3)return false;view3.room(t,a);return true}

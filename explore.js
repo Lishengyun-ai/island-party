@@ -68,7 +68,8 @@ function arrive(){
 function openPark(){
  if(screen||park)return
  goal=null
- show('rides','彩虹乐园','<p>每通关 4 次送 10 枚星星币，可重复挑战。当前进度 '+account.rounds+' / 4</p><div class="rides">'+courses.map((a,i)=>'<button class="cta" data-id="'+i+'">'+(i+1)+'　'+a.name+'</button>').join('')+'</div>')
+ show('rides','彩虹乐园','<button class="cta blue" id="cityPlay">元素城 · 无限闯关 · 第 '+cityLevel()+' 关</button><p>每通关 4 次送 10 枚星星币，可重复挑战。当前进度 '+account.rounds+' / 4</p><div class="rides">'+courses.map((a,i)=>'<button class="cta" data-id="'+i+'">'+(i+1)+'　'+a.name+'</button>').join('')+'</div>')
+ $('#cityPlay').onclick=enterCity
  document.querySelectorAll('.rides button').forEach((b,i)=>b.onclick=()=>{hide();choose(i);change(true)})
 }
 function mapDialog(){

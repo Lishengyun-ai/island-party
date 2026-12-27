@@ -73,6 +73,7 @@ function playersMenu(){
    for(const [k,min,max] of [['vehicles',1,3],['looks',10,13],['expressions',5,8],['owned',0,9],['stars',0,4],['souvenirs',0,3]]){
     if(clean[k].some(i=>i<min||i>max))throw Error()
    }
+   if(Number.isSafeInteger(d.cityLevel)&&d.cityLevel>0)clean.cityLevel=d.cityLevel
    clean.records={};for(let i=0;i<10;i++)if(Number.isFinite(d.records?.[i]))clean.records[i]=d.records[i]
    add(b.name+'副本',clean,b.skin,b.place)
   }catch{alert('无法读取这份存档，请选择从游戏导出的 JSON 文件。')}
