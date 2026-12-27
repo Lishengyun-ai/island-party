@@ -38,6 +38,7 @@ const socialUI=(()=>{
  function handle(m){
   const u=m.user,id=u?.uid
   switch(m.type){
+   case 'joined':room=-1;switchRoom(m.island);return
    case 'me':ready=true;data.me=u;contacts();break
    case 'note':notice(m.text);return
    case 'friends':
@@ -111,7 +112,9 @@ const socialUI=(()=>{
   if(id!==data.me?.uid){
    if(!data.mute[id]){
     if(data.friends[id]){
-     if(live&&live.island!==zone.id)node(el,'button','去同一座岛',()=>travelTo(live.island))
+     if(live&&!peers().some(v=>v.uid===id))node(el,'button','去好友房间',()=>{
+      if(send({type:'meet',uid:id,island:live.island})&&live.island!==zone.id)travelTo(live.island)
+     })
      node(el,'button','删除好友',()=>{delete data.friends[id];friends.delete(id);contacts();directory()})
     }else if(invites.has(id))node(el,'button','同意申请',()=>{accept(u,true);directory()})
     else node(el,'button','加好友',()=>send({type:'invite',uid:id}))
